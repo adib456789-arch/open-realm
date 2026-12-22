@@ -23,7 +23,9 @@ jobs:
         run: |
           mkdir -p build/android/downloads
           yes | sdkmanager "platforms;android-35" "build-tools;35.0.1" "ndk;28.2.13676358"
-          curl -fL "https://github.com" -o build/android/downloads/SDL2-2.32.10.tar.gz
+          U1="https://github.com"
+          U2="/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-2.32.10.tar.gz"
+          curl -fL "${U1}${U2}" -o build/android/downloads/SDL2-2.32.10.tar.gz
           tar -xzf build/android/downloads/SDL2-2.32.10.tar.gz -C build/android
 
       - name: Build Warcraft III APK
@@ -37,4 +39,3 @@ jobs:
         with:
           name: openrealm-warcraft3-apk
           path: build/android/game/openrealm-warcraft3.apk
-          
