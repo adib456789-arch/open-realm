@@ -16,21 +16,17 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK & NDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android Components & SDL2
         run: |
           mkdir -p build/android/downloads
-          yes | sdkmanager "platforms;android-35" "build-tools;35.0.1" "ndk;28.2.13676358"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.1" "ndk;28.2.13676358"
           U1="https://github.com"
           U2="/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-2.32.10.tar.gz"
           curl -fL "${U1}${U2}" -o build/android/downloads/SDL2-2.32.10.tar.gz
           tar -xzf build/android/downloads/SDL2-2.32.10.tar.gz -C build/android
 
       - name: Build Warcraft III APK
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
         run: |
           make android-warcraft3
 
@@ -39,3 +35,4 @@ jobs:
         with:
           name: openrealm-warcraft3-apk
           path: build/android/game/openrealm-warcraft3.apk
+          
