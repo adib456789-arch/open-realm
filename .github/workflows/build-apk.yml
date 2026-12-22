@@ -1,0 +1,40 @@
+name: Build OpenRealm Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK & NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android Components & SDL2
+        run: |
+          mkdir -p build/android/downloads
+          yes | sdkmanager "platforms;android-35" "build-tools;35.0.1" "ndk;28.2.13676358"
+          curl -fL "https://github.com" -o build/android/downloads/SDL2-2.32.10.tar.gz
+          tar -xzf build/android/downloads/SDL2-2.32.10.tar.gz -C build/android
+
+      - name: Build Warcraft III APK
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
+        run: |
+          make android-warcraft3
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openrealm-warcraft3-apk
+          path: build/android/game/openrealm-warcraft3.apk
+          
