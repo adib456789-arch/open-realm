@@ -26,6 +26,18 @@ jobs:
           curl -fL "${U1}${U2}" -o build/android/downloads/SDL2-2.32.10.tar.gz
           tar -xzf build/android/downloads/SDL2-2.32.10.tar.gz -C build/android
 
+      - name: Apply Custom App Icon
+        run: |
+          ICON_SRC="9f7add2d-ad28-4070-8167-b7a4c96dc3a5.jpg~tplv-aphluv4xwc-resize-jpeg_700_0.jpg"
+          find . -name "AndroidManifest.xml" | while read -r manifest; do
+            dir=$(dirname "$manifest")
+            mkdir -p "$dir/res/mipmap-xxxhdpi"
+            cp "$ICON_SRC" "$dir/res/mipmap-xxxhdpi/ic_launcher.png"
+            if ! grep -q "android:icon" "$manifest"; then
+              sed -i 's/<application/<application android:icon="@mipmap\/ic_launcher"/' "$manifest"
+            fi
+          done
+
       - name: Build Warcraft III APK
         run: |
           make android-warcraft3
